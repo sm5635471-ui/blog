@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Match any document in the 'posts' collection
+    match /posts/{postId} {
+      // Allow anyone to read posts
+      allow read: if true;
+      
+      // Allow authenticated users to create posts
+      allow create: if request.auth != null;
+      
+      // Allow users to update/delete only their own posts
+      allow update, delete: if request.auth != null && request.auth.uid == resource.data.authorId;
+    }
+  }
+}
